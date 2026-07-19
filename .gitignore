@@ -1,0 +1,41 @@
+# .gitignore for ai_learning
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# 训练产物 / 大文件
+*.pt
+*.pth
+*.ckpt
+*.bin
+*.safetensors
+checkpoints/
+runs/
+wandb/
+
+# 数据集（体积大，README 里写下载方式即可）
+*.txt
+!README*.txt
+!requirements*.txt
+data/
+datasets/
+
+# 系统
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# 环境变量 / 密钥
+.env
+.env.*
+*.key
