@@ -102,3 +102,4 @@
   - 原则：**同一时期只保一条线的「每日节奏」**，当前给英语（口语会退步、周末课已在花钱、且英语同时喂工作/学习/副业三条线）。AI Agent 知识型，断一段不会忘。
   - 完整时间分配方案见 `memory/learning/学习线.md`「⏱ 时间分配方案」章节。
   - **下次整块学习时的入口：** 继续 Karpathy「Let's build GPT」（上次只看到 7 分钟），目标一次看完 60-90 分钟。
+- **2026-12-14**: 新建 `agent-skills-watchlist.md`，把本周（W50）GitHub 上 7 个 Agent skill/工具收进去并排了学习优先级（P0：context-mode、Hindsight、LangBot、ponytail）。后续每周从 `memory/AI项目日报.md` 筛入。ponytail 原理已先拆解。
