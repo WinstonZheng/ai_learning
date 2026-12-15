@@ -4,9 +4,9 @@
 > 完整计划见 `tips/2026-12-12-ai-agent-interview-plan.md`。
 > 新会话接手时：先读本文件 → 读完整计划 → 从"下一步动作"继续。
 
-## 当前状态快照（2026-12-15 更新）
+## 当前状态快照（2026-12-16 更新）
 
-- **进度**：W1 Day 1 任务包已下发，**待完成回传 review**
+- **进度**：W1 Day 1 任务包已下发（云端副本 `workspace/week01/`），**待完成回传 review**
 - **下一步动作**：完成 `~/projects/ai-agent-lab/week01/day1.md` 三个任务（模型对比填表、四概念自答、async 脚本预测+运行），结果发给 AI 面试官式追问
 - **本周末任务**：Ollama 本地跑 Qwen 小模型 + Dify 零代码搭知识库 Agent
 - **启动日期**：2026-12-15；节奏：在职 ~10h/周（工作日 5×1h + 周末两个半天），计划 16 周，顺延上限 20 周
@@ -23,7 +23,8 @@
 
 | 项 | 值 |
 |---|---|
-| 动手工作区 | `~/projects/ai-agent-lab/`（本地工作区，含代码/评测集/实验记录） |
+| 动手工作区 | `~/projects/ai-agent-lab/`（本地工作区，含代码/评测集/实验记录、`.env` 不上传） |
+| 任务云端副本 | 本仓库 `workspace/weekXX/`，每周任务发布版底稿 + 成果归档，规则见 `workspace/README.md` |
 | 归档仓库 | 本仓库 ai_learning；技巧笔记走 `tips/`，进度只读本文件 |
 | Python | 系统 3.14.5（`/usr/local/bin/python3`，不向其装包） |
 | 包管理 | 一律用 `uv`（`~/.local/bin/uv`）；无 conda |
@@ -34,7 +35,7 @@
 
 | 周次 | 主题 | 状态 | 产出/备注 |
 |---|---|---|---|
-| W1 | 工具上手 + 概念 + Python 异步 | 🟡 进行中（D1 已下发） | `week01/`：day1.md、model-comparison.md、async_hello.py（已验证可跑，总耗时 0.50s） |
+| W1 | 工具上手 + 概念 + Python 异步 | 🟡 进行中（D1 已下发） | 本地 `ai-agent-lab/week01/`，云端副本 `workspace/week01/`：day1.md、model-comparison.md、async_hello.py（已验证可跑，总耗时 0.50s） |
 | W2 | FastAPI + SSE 最小服务 | ⬜ 未开始 | |
 | W3 | API 调用基础（国产模型、重试限流） | ⬜ 未开始 | 算法支线启动（每周 3 题 Hot100，Python） |
 | W4 | 流式/结构化输出/Function Calling 手写 | ⬜ 未开始 | |
@@ -57,3 +58,4 @@
 
 - 2026-12-12：16 周计划制定并归档（`tips/2026-12-12-ai-agent-interview-plan.md`）
 - 2026-12-15：W1 启动；创建 ai-agent-lab 工作区与 day1 任务包；确立本文件为跨会话进度源
+- 2026-12-16：week01 任务底稿同步到 `workspace/week01/`，确立"本地干活 + GitHub 云端副本"双轨规则
