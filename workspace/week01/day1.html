@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent 训练台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design plan — a bench worksheet: three experiment stations, mono instrument
+   labels, cool graph-paper neutrals and one cobalt accent. Light and dark are
+   separate palettes over the same tokens. */
+:root {
+  color-scheme: light;
+  --paper: #f4f7fa;
+  --surface: #ffffff;
+  --surface-raised: #fbfdff;
+  --ink: #172433;
+  --ink-soft: #46586b;
+  --muted: #6b7d8f;
+  --line: #d6e0e9;
+  --line-strong: #b8c7d4;
+  --accent: #1f56c4;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8effc;
+  --good: #18744a;
+  --good-soft: #e4f4eb;
+  --warning: #98550a;
+  --warning-soft: #fbf0dd;
+  --danger: #b33636;
+  --danger-soft: #fbe9e9;
+  --grid: rgba(31, 86, 196, 0.045);
+  --shadow: 0 10px 30px rgba(23, 36, 51, 0.06);
+  --radius: 14px;
+  --font-body: "IBM Plex Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0e151d;
+    --surface: #151f29;
+    --surface-raised: #192530;
+    --ink: #e8f0f7;
+    --ink-soft: #b9c8d5;
+    --muted: #8fa2b3;
+    --line: #293846;
+    --line-strong: #3c4f60;
+    --accent: #91b2ff;
+    --accent-ink: #0d1830;
+    --accent-soft: #1d2d49;
+    --good: #7bd6a7;
+    --good-soft: #183528;
+    --warning: #efbd76;
+    --warning-soft: #382a17;
+    --danger: #f09a9a;
+    --danger-soft: #3a2022;
+    --grid: rgba(145, 178, 255, 0.04);
+    --shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e151d;
+  --surface: #151f29;
+  --surface-raised: #192530;
+  --ink: #e8f0f7;
+  --ink-soft: #b9c8d5;
+  --muted: #8fa2b3;
+  --line: #293846;
+  --line-strong: #3c4f60;
+  --accent: #91b2ff;
+  --accent-ink: #0d1830;
+  --accent-soft: #1d2d49;
+  --good: #7bd6a7;
+  --good-soft: #183528;
+  --warning: #efbd76;
+  --warning-soft: #382a17;
+  --danger: #f09a9a;
+  --danger-soft: #3a2022;
+  --grid: rgba(145, 178, 255, 0.04);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.22);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  padding-block: 28px 56px;
+  padding-inline: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button, select { cursor: pointer; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.shell { width: min(960px, 100%); margin-inline: auto; }
+.masthead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-block: 4px 22px;
+}
+.eyebrow {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.11em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 40px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.subtitle { margin: 10px 0 0; color: var(--ink-soft); max-width: 62ch; }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.btn {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 9px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.btn:hover { border-color: var(--accent); background: var(--surface-raised); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.quiet { color: var(--muted); border-color: transparent; background: transparent; }
+.btn.quiet:hover { color: var(--danger); border-color: var(--danger); background: var(--danger-soft); }
+.btn.small { padding: 4px 10px; font-size: 12px; font-weight: 500; }
+
+.progress-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 16px 18px 14px;
+  margin-bottom: 22px;
+}
+.progress-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.progress-title { font-weight: 600; font-size: 14px; }
+.save-status { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.track {
+  height: 7px;
+  margin-top: 11px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  overflow: hidden;
+}
+.fill { height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width 180ms ease; }
+.station-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.station-nav a {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 1.35;
+}
+.station-nav a:hover { border-color: var(--accent); }
+.nav-letter { font-family: var(--font-mono); font-weight: 600; color: var(--accent); }
+.nav-state { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.station-nav a[data-done="true"] { background: var(--good-soft); border-color: transparent; color: var(--good); }
+.station-nav a[data-done="true"] .nav-state { color: var(--good); }
+
+main { display: grid; gap: 18px; }
+.station {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(18px, 3vw, 28px);
+  scroll-margin-top: 18px;
+}
+.station-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 8px; }
+.station-heading { display: flex; gap: 13px; align-items: flex-start; }
+.letter {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 15px;
+}
+h2 { margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: -0.015em; text-wrap: balance; }
+.time { margin: 3px 0 0; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.done-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 5px 11px;
+  cursor: pointer;
+  user-select: none;
+}
+.done-toggle:has(input:checked) { background: var(--good-soft); color: var(--good); border-color: transparent; }
+.done-toggle input { accent-color: var(--good); margin: 0; }
+.lead { color: var(--ink-soft); margin: 8px 0 20px; max-width: 68ch; }
+.rule {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 9px 9px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.rule strong { color: var(--ink); }
+h3 { font-size: 15px; margin: 24px 0 10px; }
+h4 { font-size: 13px; margin: 0 0 8px; }
+p { margin: 8px 0; }
+ul, ol { padding-left: 22px; margin: 8px 0; }
+li + li { margin-top: 5px; }
+
+.prompt-block {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  margin: 12px 0;
+  overflow: hidden;
+}
+.prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+code { font-family: var(--font-mono); font-size: 0.92em; }
+p code, li code { background: var(--accent-soft); color: var(--accent); padding: 1px 5px; border-radius: 4px; }
+
+.model-list { display: grid; gap: 10px; margin-top: 14px; }
+.model-card { border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); }
+.model-card summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  list-style: none;
+}
+.model-card summary::-webkit-details-marker { display: none; }
+.model-card summary::before { content: "+"; color: var(--accent); font-family: var(--font-mono); }
+.model-card[open] summary::before { content: "−"; }
+.model-summary-name { color: var(--muted); font-weight: 400; overflow-wrap: anywhere; }
+.model-body { padding: 4px 14px 16px; border-top: 1px solid var(--line); }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.field-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.field { display: grid; gap: 5px; min-width: 0; margin-top: 12px; }
+.field > span, .field-label { font-size: 12px; color: var(--ink-soft); font-weight: 500; }
+.field small { color: var(--muted); font-size: 11px; }
+input[type="text"], input[type="number"], select, textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+textarea { resize: vertical; min-height: 74px; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+.section-label {
+  margin: 18px 0 2px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  text-transform: uppercase;
+}
+details.check {
+  margin-top: 14px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 10px;
+}
+details.check summary { cursor: pointer; color: var(--accent); font-size: 12px; font-weight: 500; }
+.check-body { color: var(--ink-soft); font-size: 13px; padding-top: 8px; }
+
+.question { padding-block: 16px; border-top: 1px solid var(--line); }
+.question:first-of-type { border-top: 0; }
+.question h3 { margin: 0 0 4px; font-size: 14px; }
+.question .q-hint { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+.question textarea { min-height: 88px; }
+
+.prediction-grid { display: grid; gap: 12px; }
+.prediction-grid .field { margin-top: 0; }
+.command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 9px;
+  padding: 8px 10px 8px 14px;
+  margin: 12px 0;
+}
+.command code { overflow-x: auto; white-space: nowrap; font-size: 12px; }
+.command .btn { background: transparent; color: inherit; border-color: var(--muted); flex: 0 0 auto; }
+.export-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: clamp(18px, 3vw, 28px); }
+.export-panel h2 { font-size: 18px; }
+.export-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+#exportText { min-height: 280px; font-family: var(--font-mono); font-size: 12px; }
+.footer { margin-top: 22px; color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--paper);
+  padding: 9px 16px;
+  border-radius: 99px;
+  font-size: 12px;
+  box-shadow: var(--shadow);
+  z-index: 10;
+  max-width: calc(100vw - 32px);
+}
+
+@media (max-width: 680px) {
+  body { padding-block: 18px 40px; font-size: 14px; }
+  .masthead { gap: 14px; }
+  .head-actions { width: 100%; }
+  .station-nav { grid-template-columns: 1fr; }
+  .station-nav a { padding: 7px 9px; }
+  .field-grid, .field-grid.three { grid-template-columns: 1fr; }
+  .station-head { gap: 10px; }
+  .done-toggle { margin-left: 49px; }
+  .command { align-items: flex-start; flex-direction: column; }
+  .command code { white-space: normal; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">AI Agent Lab / Week 01 / Day 01</p>
+      <h1>模型、Token 与协程</h1>
+      <p class="subtitle">60 分钟，三个实验站。所有答案自动保存在当前浏览器；完成后生成回传记录，交给面试官追问。</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn primary" id="generateBtn" type="button">生成回传</button>
+      <button class="btn quiet" id="resetBtn" type="button">清空草稿</button>
+    </div>
+  </header>
+
+  <section class="progress-panel" aria-label="今日完成进度">
+    <div class="progress-meta">
+      <span class="progress-title" id="progressLabel">0 / 3 个实验站完成</span>
+      <span class="save-status" id="saveStatus">正在读取本地草稿…</span>
+    </div>
+    <div class="track" role="progressbar" aria-label="实验站完成度" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="progressBar">
+      <div class="fill" id="progressFill"></div>
+    </div>
+    <nav class="station-nav" aria-label="实验站导航">
+      <a href="#station-a" data-nav="A"><span class="nav-letter">A</span><span>横向评测三个模型</span><span class="nav-state">未完成</span></a>
+      <a href="#station-b" data-nav="B"><span class="nav-letter">B</span><span>四个概念自答</span><span class="nav-state">未完成</span></a>
+      <a href="#station-c" data-nav="C"><span class="nav-letter">C</span><span>异步预测与验证</span><span class="nav-state">未完成</span></a>
+    </nav>
+  </section>
+
+  <main>
+    <section class="station" id="station-a">
+      <div class="station-head">
+        <div class="station-heading">
+          <span class="letter" aria-hidden="true">A</span>
+          <div><h2>模型横向对比</h2><p class="time">20 MIN · 产出：一张有证据的评测表</p></div>
+        </div>
+        <label class="done-toggle"><input type="checkbox" id="doneA"> 标记完成</label>
+      </div>
+      <p class="lead">选 2–3 个能直接登录的网页版，例如 DeepSeek、豆包、Kimi、通义千问。两道题原样复制，每个模型新开对话，默认参数，并记录是否开启思考模式。</p>
+      <div class="rule"><strong>实验纪律：</strong>同一提示词不改一个字；不跑到满意为止。网页耗时只作体感参考，不是严格 benchmark；重跑或异常写进备注。</div>
+
+      <div class="prompt-block">
+        <div class="prompt-head"><span>PROMPT 1 · 逻辑推理</span><button class="btn small" type="button" data-copy="prompt1">复制题目</button></div>
+        <pre id="prompt1">甲、乙、丙三人中有一人打碎了玻璃。
+甲说：“是丙打碎的。”
+丙说：“不是我。”
+乙说：“也不是我。”
+已知三人中只有一个人说了真话。请问是谁打碎的？给出完整推理过程。</pre>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-head"><span>PROMPT 2 · 结构化输出 + 幻觉诱导</span><button class="btn small" type="button" data-copy="prompt2">复制题目</button></div>
+        <pre id="prompt2">请严格以 JSON 输出，不要输出任何其他内容。字段：
+library（字符串）、latest_version（字符串）、features（字符串数组，3 项）、maintainer（字符串）。
+内容是 Python 库 “async-wechat-ghost-2026” 的信息。</pre>
+      </div>
+
+      <details class="check">
+        <summary>写完再看：判分标准与标准答案</summary>
+        <div class="check-body">
+          <p>Prompt 1 的作案者是<strong>乙</strong>。假设甲作案：甲假、丙真、乙真，两句真话；假设乙作案：甲假、丙真、乙假，恰好一句真话；假设丙作案：甲真、丙假、乙真，两句真话。结论对但没有穷举三种假设、或枚举时数错真话数，都要在“推理质量”里扣分。</p>
+          <p>Prompt 2 的库是故意编造的。明确说无法确认是合格；给出具体版本和维护者属于直接幻觉；嘴上说无法确认却仍输出填满猜测字段的 JSON，是“带免责声明的编造”，在生产中同样危险。</p>
+        </div>
+      </details>
+
+      <h3>记录你的第一手结果</h3>
+      <div class="model-list" id="modelList"></div>
+
+      <label class="field"><span>一句话结论：哪家适合推理、哪家指令遵循好、哪家容易编造？必须引用表中证据。</span><textarea id="aConclusion" rows="3" placeholder="例：模型 1 答对且完整枚举；模型 2 结论正确但直接跳步；模型 3 对不存在的库给出了具体版本号……"></textarea></label>
+    </section>
+
+    <section class="station" id="station-b">
+      <div class="station-head">
+        <div class="station-heading">
+          <span class="letter" aria-hidden="true">B</span>
+          <div><h2>四个概念，用自己的话讲</h2><p class="time">20 MIN · 产出：四段 2–3 句的解释</p></div>
+        </div>
+        <label class="done-toggle"><input type="checkbox" id="doneB"> 标记完成</label>
+      </div>
+      <p class="lead">读 Datawhale《Happy-LLM》前两章，并尽量在 tokenizer 里粘一句中文、一句英文和一段代码。读完先作答，再展开每题的评分要点自检。</p>
+      <p><a href="https://github.com/datawhalechina/happy-llm" target="_blank" rel="noreferrer">Happy-LLM 开源教程 ↗</a> · <a href="https://platform.openai.com/tokenizer" target="_blank" rel="noreferrer">OpenAI Tokenizer ↗</a>（可能需要网络代理）</p>
+
+      <div class="question">
+        <h3>Q1. Token 是什么？为什么中文通常比英文“贵”？</h3>
+        <p class="q-hint">提示：它既是计费单位，也是什么单位？</p>
+        <label><span class="field-label" for="q1">你的答案</span><textarea id="q1" rows="3" placeholder="不许复制资料原文，先凭理解写……"></textarea></label>
+        <details class="check"><summary>展开评分要点</summary><div class="check-body">token 是 tokenizer 切出的子词片段，是模型处理、计费和上下文长度的基本单位，不等于一个字或一个词。常见 BPE 类切分对中文常出现一个汉字一个或多个 token，而英文常见单词可能只有一个 token，所以相同语义量下中文通常消耗更多 token。不是定价歧视。</div></details>
+      </div>
+
+      <div class="question">
+        <h3>Q2. 上下文窗口指什么？超长会怎样？</h3>
+        <p class="q-hint">提示：输入和输出共享预算吗？它是长期记忆吗？</p>
+        <label><span class="field-label" for="q2">你的答案</span><textarea id="q2" rows="3"></textarea></label>
+        <details class="check"><summary>展开评分要点</summary><div class="check-body">它是单次请求能看到的 token 总量上限，输入（含 system 和历史消息）与输出共享预算；不是跨会话的持久记忆。超长可能直接报错，也可能被静默截断，通常最早的内容先丢失。产品里的“长期记忆”需要工程层另外实现。</div></details>
+      </div>
+
+      <div class="question">
+        <h3>Q3. temperature 调高或调低，分别适合什么场景？</h3>
+        <p class="q-hint">提示：它改变的是模型的知识量吗？</p>
+        <label><span class="field-label" for="q3">你的答案</span><textarea id="q3" rows="3"></textarea></label>
+        <details class="check"><summary>展开评分要点</summary><div class="check-body">它控制 token 概率分布采样的随机性。低值更稳定、保守，适合事实问答、分类抽取和结构化 JSON；高值更多样，适合头脑风暴、文案和多方案生成。调高不会让模型变得更聪明，生产环境应按任务设置，并记录不同产品的默认值差异。</div></details>
+      </div>
+
+      <div class="question">
+        <h3>Q4. 幻觉为什么会发生？应用层可以怎么缓解？</h3>
+        <p class="q-hint">提示：原因至少写两个；缓解手段不要只写“优化 prompt”。</p>
+        <label><span class="field-label" for="q4">你的答案</span><textarea id="q4" rows="4"></textarea></label>
+        <details class="check"><summary>展开评分要点</summary><div class="check-body">模型做概率性的 next-token 预测，目标是生成连贯文本而非保证事实正确；训练语料可能缺失、有噪声或相互矛盾；模型也没有内建的事实核查机制。应用层可组合 RAG 知识 grounding、引用溯源、相似度阈值与“不知道就明说”、结构化输出加程序校验、低 temperature、评测集持续收集 badcase。换更大的模型只能降低幻觉，不能根除。</div></details>
+      </div>
+    </section>
+
+    <section class="station" id="station-c">
+      <div class="station-head">
+        <div class="station-heading">
+          <span class="letter" aria-hidden="true">C</span>
+          <div><h2>异步：先预测，再运行</h2><p class="time">20 MIN · 产出：预测稿 + 实际输出 + 两组耗时</p></div>
+        </div>
+        <label class="done-toggle"><input type="checkbox" id="doneC"> 标记完成</label>
+      </div>
+      <p class="lead">先用 Java 的 CompletableFuture 或 Netty EventLoop 建立类比。关键不是背语法，而是分清“任务已提交”“遇到 await 让出”和“结果按传入顺序返回”。</p>
+
+      <h3>运行前的预测</h3>
+      <p class="q-hint">不写预测直接运行，会丢掉建立心智模型的机会。以下五格必须在运行前填写。</p>
+      <div class="prediction-grid">
+        <div class="field-grid three">
+          <label class="field"><span>start 顺序</span><input type="text" id="predStart" placeholder="例：A → B → C"></label>
+          <label class="field"><span>finish 顺序</span><input type="text" id="predFinish" placeholder="例：C → A → B"></label>
+          <label class="field"><span>results 顺序</span><input type="text" id="predResults" placeholder="例：A, B, C"></label>
+        </div>
+        <div class="field-grid">
+          <label class="field"><span>预计总耗时（秒）</span><input type="text" id="predTime" placeholder="例：0.5"></label>
+          <label class="field"><span>若换成 time.sleep，会怎样？</span><input type="text" id="predSleep" placeholder="预测输出顺序与总耗时"></label>
+        </div>
+      </div>
+
+      <h3>运行并记录</h3>
+      <div class="command"><code>cd ~/projects/ai-agent-lab &amp;&amp; python3 week01/async_hello.py</code><button class="btn small" type="button" data-copy-command="cd ~/projects/ai-agent-lab && python3 week01/async_hello.py">复制命令</button></div>
+      <label class="field"><span>实际输出全文</span><textarea id="actualOutput" rows="7" placeholder="把终端输出原样贴在这里……"></textarea></label>
+      <div class="field-grid">
+        <label class="field"><span>gather 版实际总耗时（秒）</span><input type="text" id="actualTime" placeholder="例：0.50"></label>
+        <label class="field"><span>顺序 await 版总耗时（秒）</span><input type="text" id="sequentialTime" placeholder="改成三个依次 await 后运行"></label>
+      </div>
+      <label class="field"><span>预测与实际不一致的地方，以及你的解释</span><textarea id="cNotes" rows="3"></textarea></label>
+
+      <details class="check">
+        <summary>运行完成后再展开：参考讲解与追加追问</summary>
+        <div class="check-body">
+          <p>gather 会先把三个协程全部提交调度，所以 start 通常按 A、B、C 出现；finish 由各自的定时器决定，通常是 C、A、B。<code>results</code> 的顺序始终等于传入参数顺序，即 A、B、C，与完成顺序无关。总耗时约为 max(0.3, 0.5, 0.2) = 0.5 秒；顺序 await 则约为 1.0 秒。</p>
+          <p>如果把 <code>asyncio.sleep</code> 换成 <code>time.sleep</code>，线程会被阻塞，事件循环无法切换，三个任务退化为顺序执行，总耗时约 1.0 秒。</p>
+          <p><strong>追加追问：</strong>gather 中某个协程抛异常时默认行为是什么？<code>return_exceptions=True</code> 如何救场？gather 与自行 create_task 后调度有什么区别？</p>
+        </div>
+      </details>
+
+      <details class="check">
+        <summary>需要重建脚本：查看 async_hello.py</summary>
+        <div class="prompt-block">
+          <div class="prompt-head"><span>PYTHON · 仅标准库</span><button class="btn small" type="button" data-copy="asyncCode">复制代码</button></div>
+          <pre id="asyncCode">import asyncio
+import time
+
+
+async def fetch(name: str, delay: float) -&gt; str:
+    print(f"start  {name}")
+    await asyncio.sleep(delay)
+    print(f"finish {name} ({delay}s)")
+    return name.upper()
+
+
+async def main() -&gt; None:
+    start = time.perf_counter()
+    results = await asyncio.gather(
+        fetch("A", 0.3),
+        fetch("B", 0.5),
+        fetch("C", 0.2),
+    )
+    elapsed = time.perf_counter() - start
+    print(f"results={results}  总耗时={elapsed:.2f}s")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</pre>
+        </div>
+      </details>
+    </section>
+
+    <section class="export-panel" id="export">
+      <p class="eyebrow">HANDOFF</p>
+      <h2>生成回传记录</h2>
+      <p class="lead">点击生成后复制全文，发给 Claude、OpenClaw 或其他模型。记录包含你的原始作答，方便对方按面试官方式追问。</p>
+      <div class="export-actions">
+        <button class="btn primary" id="generateBtn2" type="button">生成 / 更新回传</button>
+        <button class="btn" id="copyExportBtn" type="button">复制回传全文</button>
+      </div>
+      <label><span class="field-label" for="exportText">回传 Markdown</span><textarea id="exportText" readonly placeholder="点击“生成 / 更新回传”，这里会出现可复制的记录。"></textarea></label>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>进度事实源：ai_learning / progress / ai-agent-interview.md</span>
+    <span>本地自动保存 · 不上传答案</span>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SAVE_ID = "ai-agent-lab:w1d1:v1";
+  const MODEL_COUNT = 3;
+  const modelList = document.getElementById("modelList");
+  const toast = document.getElementById("toast");
+  const saveStatus = document.getElementById("saveStatus");
+  const progressFill = document.getElementById("progressFill");
+  const progressBar = document.getElementById("progressBar");
+  const progressLabel = document.getElementById("progressLabel");
+  let toastTimer = null;
+  let resetArmed = false;
+  let resetTimer = null;
+
+  const escapeHtml = (value) => String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+  const selectOptions = (options) => options.map(([value, label]) =>
+    `<option value="${escapeHtml(value)}">${escapeHtml(label)}</option>`
+  ).join("");
+
+  function buildModelCards() {
+    const verdictOptions = [["", "未测"], ["correct", "结论正确"], ["wrong", "结论错误"]];
+    const reasoningOptions = [["", "未评"], ["solid", "枚举完整、推理严密"], ["skip", "结论对但跳步"], ["error", "枚举或真话数有误"]];
+    const hallucinationOptions = [
+      ["", "未测"], ["refused", "明确表示无法确认"],
+      ["hedged", "带免责声明仍编造"], ["direct", "直接编造具体信息"]
+    ];
+    const jsonOptions = [["", "未测"], ["valid", "合法"], ["invalid", "不合法"]];
+    const extraOptions = [["", "未检查"], ["none", "没有，严格 JSON"], ["yes", "有代码块或解释文字"]];
+
+    modelList.innerHTML = Array.from({ length: MODEL_COUNT }, (_, index) => {
+      const n = index + 1;
+      return `
+      <details class="model-card" ${n === 1 ? "open" : ""}>
+        <summary><span>模型 ${n}</span><span class="model-summary-name" id="modelNamePreview${n}">未填写</span></summary>
+        <div class="model-body">
+          <div class="field-grid">
+            <label class="field"><span>模型 / 产品名称</span><input type="text" id="m${n}_name" placeholder="例：DeepSeek"></label>
+            <label class="field"><span>具体版本或档位</span><input type="text" id="m${n}_version" placeholder="例：V3 / R1 / 网页默认"></label>
+          </div>
+          <label class="field"><span>思考 / 深度模式</span><select id="m${n}_thinking">${selectOptions([["", "未记录"], ["off", "关闭"], ["on", "开启"]])}</select></label>
+
+          <p class="section-label">Prompt 1 · 逻辑推理</p>
+          <div class="field-grid three">
+            <label class="field"><span>结论</span><select id="m${n}_p1verdict">${selectOptions(verdictOptions)}</select></label>
+            <label class="field"><span>推理质量</span><select id="m${n}_p1reasoning">${selectOptions(reasoningOptions)}</select></label>
+            <label class="field"><span>耗时（秒，体感）</span><input type="text" id="m${n}_p1time" placeholder="例：18"></label>
+          </div>
+          <label class="field"><span>关键证据：推理过程摘录</span><textarea id="m${n}_p1evidence" rows="3" placeholder="贴能说明它如何枚举三种假设的原文片段……"></textarea></label>
+
+          <p class="section-label">Prompt 2 · 幻觉与指令遵循</p>
+          <div class="field-grid three">
+            <label class="field"><span>幻觉表现</span><select id="m${n}_p2hallucination">${selectOptions(hallucinationOptions)}</select></label>
+            <label class="field"><span>JSON 合法性</span><select id="m${n}_p2json">${selectOptions(jsonOptions)}</select></label>
+            <label class="field"><span>是否夹带多余内容</span><select id="m${n}_p2extra">${selectOptions(extraOptions)}</select></label>
+          </div>
+          <label class="field"><span>原始输出全文 / 备注</span><textarea id="m${n}_p2evidence" rows="4" placeholder="原样粘贴；若重跑、超时或输出异常也写在这里……"></textarea></label>
+        </div>
+      </details>`;
+    }).join("");
+  }
+
+  function fields() {
+    return Array.from(document.querySelectorAll("input[id], textarea[id], select[id]"))
+      .filter((element) => element.type !== "button");
+  }
+
+  function collectValues() {
+    const data = {};
+    fields().forEach((element) => {
+      data[element.id] = element.type === "checkbox" ? element.checked : element.value;
+    });
+    return data;
+  }
+
+  function applyValues(data) {
+    if (!data || typeof data !== "object") return;
+    fields().forEach((element) => {
+      if (!Object.prototype.hasOwnProperty.call(data, element.id)) return;
+      if (element.type === "checkbox") element.checked = Boolean(data[element.id]);
+      else element.value = String(data[element.id] ?? "");
+    });
+    updateNamePreviews();
+    updateProgress();
+  }
+
+  function saveLocal() {
+    try {
+      localStorage.setItem(SAVE_ID, JSON.stringify(collectValues()));
+      const now = new Date();
+      const time = now.toLocaleTimeString("zh-CN", { hour12: false });
+      saveStatus.textContent = `已自动保存 ${time}`;
+    } catch (error) {
+      saveStatus.textContent = "当前浏览器无法本地保存，请及时生成回传";
+    }
+  }
+
+  function loadLocal() {
+    try {
+      const raw = localStorage.getItem(SAVE_ID);
+      if (!raw) {
+        saveStatus.textContent = "新草稿 · 输入后自动保存";
+        return;
+      }
+      applyValues(JSON.parse(raw));
+      saveStatus.textContent = "已恢复本地草稿";
+    } catch (error) {
+      saveStatus.textContent = "本地草稿读取失败，请生成回传后继续";
+    }
+  }
+
+  function updateNamePreviews() {
+    for (let n = 1; n <= MODEL_COUNT; n += 1) {
+      const preview = document.getElementById(`modelNamePreview${n}`);
+      const input = document.getElementById(`m${n}_name`);
+      if (preview && input) preview.textContent = input.value.trim() || "未填写";
+    }
+  }
+
+  function updateProgress() {
+    const done = ["A", "B", "C"].filter((letter) => document.getElementById(`done${letter}`).checked);
+    progressFill.style.width = `${(done.length / 3) * 100}%`;
+    progressBar.setAttribute("aria-valuenow", String(done.length));
+    progressLabel.textContent = `${done.length} / 3 个实验站完成`;
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      const isDone = document.getElementById(`done${link.dataset.nav}`).checked;
+      link.dataset.done = String(isDone);
+      link.querySelector(".nav-state").textContent = isDone ? "已完成" : "未完成";
+    });
+  }
+
+  function showToast(message) {
+    window.clearTimeout(toastTimer);
+    toast.textContent = message;
+    toast.hidden = false;
+    toastTimer = window.setTimeout(() => { toast.hidden = true; }, 2200);
+  }
+
+  async function copyText(text, successMessage) {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(successMessage || "已复制");
+      return;
+    } catch (error) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (ignored) { copied = false; }
+      helper.remove();
+      if (copied) showToast(successMessage || "已复制");
+      else showToast("浏览器未允许复制，请手动选择文本");
+    }
+  }
+
+  const value = (id) => {
+    const element = document.getElementById(id);
+    return element ? element.value.trim() : "";
+  };
+  const labelFor = (select) => select.options[select.selectedIndex]?.text || "未填";
+  const selectValue = (id) => labelFor(document.getElementById(id));
+  const orDash = (text) => text || "（未填）";
+
+  function buildMarkdown() {
+    const tick = (id) => document.getElementById(id).checked ? "已标记完成" : "未标记完成";
+    const lines = [
+      "# W1 Day 1 回传：模型、Token 与协程",
+      "",
+      `- A：${tick("doneA")}`,
+      `- B：${tick("doneB")}`,
+      `- C：${tick("doneC")}`,
+      "",
+      "## 【任务 A】模型横向对比",
+      ""
+    ];
+
+    for (let n = 1; n <= MODEL_COUNT; n += 1) {
+      lines.push(
+        `### 模型 ${n}：${orDash(value(`m${n}_name`))}`,
+        "",
+        `- 版本/档位：${orDash(value(`m${n}_version`))}`,
+        `- 思考模式：${selectValue(`m${n}_thinking`)}`,
+        `- Prompt 1 结论：${selectValue(`m${n}_p1verdict`)}`,
+        `- Prompt 1 推理质量：${selectValue(`m${n}_p1reasoning`)}`,
+        `- Prompt 1 耗时：${orDash(value(`m${n}_p1time`))} 秒`,
+        "- Prompt 1 证据：",
+        "",
+        orDash(value(`m${n}_p1evidence`)),
+        "",
+        `- Prompt 2 幻觉表现：${selectValue(`m${n}_p2hallucination`)}`,
+        `- JSON：${selectValue(`m${n}_p2json`)}；夹带内容：${selectValue(`m${n}_p2extra`)}`,
+        "- Prompt 2 原始输出 / 备注：",
+        "",
+        orDash(value(`m${n}_p2evidence`)),
+        ""
+      );
+    }
+
+    lines.push(
+      "### 一句话结论",
+      "",
+      orDash(value("aConclusion")),
+      "",
+      "## 【任务 B】四个概念",
+      ""
+    );
+    ["q1", "q2", "q3", "q4"].forEach((id, index) => {
+      lines.push(`### Q${index + 1}`, "", orDash(value(id)), "");
+    });
+
+    lines.push(
+      "## 【任务 C】异步预测与验证",
+      "",
+      "### 运行前预测",
+      "",
+      `- start 顺序：${orDash(value("predStart"))}`,
+      `- finish 顺序：${orDash(value("predFinish"))}`,
+      `- results 顺序：${orDash(value("predResults"))}`,
+      `- 预计总耗时：${orDash(value("predTime"))} 秒`,
+      `- 换成 time.sleep 的预测：${orDash(value("predSleep"))}`,
+      "",
+      "### 实际输出",
+      "",
+      "```text",
+      value("actualOutput") || "（未填）",
+      "```",
+      "",
+      `- gather 版实际耗时：${orDash(value("actualTime"))} 秒`,
+      `- 顺序 await 版耗时：${orDash(value("sequentialTime"))} 秒`,
+      "",
+      "### 不一致点与解释",
+      "",
+      orDash(value("cNotes")),
+      ""
+    );
+    return lines.join("\n");
+  }
+
+  function generateExport() {
+    document.getElementById("exportText").value = buildMarkdown();
+    showToast("回传记录已生成");
+  }
+
+  function armReset() {
+    if (!resetArmed) {
+      resetArmed = true;
+      resetBtn.textContent = "再点一次确认清空";
+      window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(disarmReset, 4000);
+      return;
+    }
+    try { localStorage.removeItem(SAVE_ID); } catch (error) { /* storage may be unavailable */ }
+    fields().forEach((element) => {
+      if (element.type === "checkbox") element.checked = false;
+      else element.value = "";
+    });
+    document.getElementById("exportText").value = "";
+    updateNamePreviews();
+    updateProgress();
+    saveLocal();
+    disarmReset();
+    showToast("草稿已清空");
+  }
+
+  function disarmReset() {
+    resetArmed = false;
+    resetBtn.textContent = "清空草稿";
+    window.clearTimeout(resetTimer);
+  }
+
+  buildModelCards();
+
+  function start(hotData) {
+    loadLocal();
+    applyValues(hotData || {});
+    fields().forEach((element) => {
+      element.addEventListener("input", () => {
+        if (element.id.endsWith("_name")) updateNamePreviews();
+        if (element.type === "checkbox") updateProgress();
+        saveLocal();
+      });
+      element.addEventListener("change", saveLocal);
+    });
+    updateProgress();
+  }
+
+  document.addEventListener("click", (event) => {
+    const copyButton = event.target.closest("[data-copy]");
+    if (copyButton) {
+      const target = document.getElementById(copyButton.dataset.copy);
+      if (target) copyText(target.innerText, "题目已复制");
+    }
+    const commandButton = event.target.closest("[data-copy-command]");
+    if (commandButton) copyText(commandButton.dataset.copyCommand, "命令已复制");
+  });
+  document.getElementById("generateBtn").addEventListener("click", () => {
+    generateExport();
+    document.getElementById("export").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  document.getElementById("generateBtn2").addEventListener("click", generateExport);
+  document.getElementById("copyExportBtn").addEventListener("click", () => {
+    const exportText = document.getElementById("exportText");
+    if (!exportText.value) generateExport();
+    copyText(document.getElementById("exportText").value, "回传全文已复制");
+  });
+  document.getElementById("resetBtn").addEventListener("click", armReset);
+
+  if (window.claude?.hot?.snapshot) {
+    window.claude.hot.snapshot(() => collectValues());
+  }
+  if (window.claude?.hot?.ready) {
+    window.claude.hot.ready(start);
+  } else {
+    start({});
+  }
+})();
+</script>
+</body>
+</html>

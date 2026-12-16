@@ -4,10 +4,10 @@
 > 完整计划见 `tips/2026-12-12-ai-agent-interview-plan.md`。
 > 新会话接手时：先读本文件 → 读完整计划 → 从"下一步动作"继续。
 
-## 当前状态快照（2026-12-16 更新）
+## 当前状态快照（2026-12-17 更新）
 
-- **进度**：W1 Day 1 任务包已下发（云端副本 `workspace/week01/`），**待完成回传 review**
-- **下一步动作**：完成 `~/projects/ai-agent-lab/week01/day1.md` 三个任务（模型对比填表、四概念自答、async 脚本预测+运行），结果发给 AI 面试官式追问
+- **进度**：W1 Day 1 互动训练台已完成（`workspace/week01/day1.html`），支持步骤勾选、模型对比表、概念作答、异步预测、本地自动保存和 Markdown 回传导出，**待完成回传 review**
+- **下一步动作**：浏览器打开 `~/projects/ai-agent-lab/week01/day1.html`（或下载 GitHub 同名文件），在页面中完成 A/B/C，最后点击“生成回传”并复制给 AI 面试官式追问
 - **本周末任务**：Ollama 本地跑 Qwen 小模型 + Dify 零代码搭知识库 Agent
 - **启动日期**：2026-12-15；节奏：在职 ~10h/周（工作日 5×1h + 周末两个半天），计划 16 周，顺延上限 20 周
 
@@ -35,7 +35,7 @@
 
 | 周次 | 主题 | 状态 | 产出/备注 |
 |---|---|---|---|
-| W1 | 工具上手 + 概念 + Python 异步 | 🟡 进行中（D1 已下发） | 本地 `ai-agent-lab/week01/`，云端副本 `workspace/week01/`：day1.md、model-comparison.md、async_hello.py（已验证可跑，总耗时 0.50s） |
+| W1 | 工具上手 + 概念 + Python 异步 | 🟡 进行中（D1 互动页已交付） | 本地 `ai-agent-lab/week01/`，云端副本 `workspace/week01/`：**day1.html（首选入口）**、day1.md、model-comparison.md、async_hello.py（已验证可跑，总耗时 0.50s）。HTML 草稿保存在当前浏览器 localStorage，换浏览器/设备前先导出回传 |
 | W2 | FastAPI + SSE 最小服务 | ⬜ 未开始 | |
 | W3 | API 调用基础（国产模型、重试限流） | ⬜ 未开始 | 算法支线启动（每周 3 题 Hot100，Python） |
 | W4 | 流式/结构化输出/Function Calling 手写 | ⬜ 未开始 | |
@@ -59,3 +59,4 @@
 - 2026-12-12：16 周计划制定并归档（`tips/2026-12-12-ai-agent-interview-plan.md`）
 - 2026-12-15：W1 启动；创建 ai-agent-lab 工作区与 day1 任务包；确立本文件为跨会话进度源
 - 2026-12-16：week01 任务底稿同步到 `workspace/week01/`，确立"本地干活 + GitHub 云端副本"双轨规则
+- 2026-12-17：W1D1 改为 HTML 互动训练台；私有 Artifact 托管因当前 `ANTHROPIC_AUTH_TOKEN` 登录配置未能发布，先以本地/GitHub 单文件 HTML 交付。后续每日任务沿用相同交互：填写、自动保存、导出回传
