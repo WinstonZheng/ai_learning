@@ -12,7 +12,8 @@
 | 技能 | 什么时候用 | 来源/位置 |
 |---|---|---|
 | **diagram-design** | **主力画图技能**。54 种技术/产品图：架构、流程、时序、状态机、ER、数据流、Sankey、泳道、Wardley、用户旅程等；输出自包含 HTML+内联 SVG，可导 PNG/PDF；支持 draw.io/Mermaid/Excalidraw/PlantUML 导入 | `workspace/skills/diagram-design`，v2.6，MIT，源自 cathrynlavery/diagram-design |
-| **drawio-diagram-export** | 用户明确要 **`.drawio` 可编辑源文件**，或需要中文 PNG 预览；生成 drawio XML + SVG + PNG 并做版式质检 | `workshop` |
+| **drawio-diagrammer-skill** | 生成 draw.io 流程图、ERD、架构、时序、类图，带强制视觉 QA；适合要 `.drawio` 且需规范布局时 | `workspace/skills/drawio-diagrammer`，ClawHub @spotlight-revenue，v0.1.1，Safe |
+| **drawio-diagram-export** | 我们自己沉淀的 draw.io 导出流程：生成 drawio+SVG、中文 PNG 预览并做版式质检；含中文字体路径 | `workshop` |
 | **diagram-maker** | 快速概念图、流程、教学图；可选 clean SVG、架构 SVG、Excalidraw | `bundled/extra` |
 | **visualize** | 在对话/仪表盘里生成内联视觉内容或 widget | bundled |
 | **canvas** | 在配对的 macOS 面板展示/导航 widget，不是导出图片 | bundled/extra |
@@ -22,7 +23,8 @@
 
 **选用顺序：**
 - 要正式、编辑级、图种复杂 → `diagram-design`
-- 要 draw.io 二次编辑 → `drawio-diagram-export`
+- 要 draw.io 标准 UML/ERD/架构图并强制视觉检查 → `drawio-diagrammer-skill`
+- 要 `.drawio` + 中文 PNG 导出、复用已跑通的中文字体流程 → `drawio-diagram-export`
 - 要快速草图/手绘风 → `diagram-maker` / Excalidraw
 - 首次使用 `diagram-design` 会询问默认视觉风格；可选 keep default 或提供网站/设计系统色板。
 
