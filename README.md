@@ -6,6 +6,7 @@ AI Agent 底层原理学习笔记 & 代码。
 
 - **[PLAN.md](./PLAN.md)** — 学习计划总纲（阶段、进度、日志）
 - **[agent-skills-watchlist.md](./agent-skills-watchlist.md)** — GitHub Agent skill/工具观察清单（按周追加、带学习优先级）
+- **[skill-tree.md](./skill-tree.md)** — 我的已装技能树：画图、金融、学习研究、Agent 开发、运维等分类索引
 - **karpathy-gpt/** — 跟 Karpathy「Let's build GPT」视频手撸的代码
 - **tips/** — 单条主题技巧笔记（一文件一主题，模板见 `tips/_template.md`）
 - **skills/** — 完整 Claude Code Agent Skill 存档（模板见 `skills/_template/`）
