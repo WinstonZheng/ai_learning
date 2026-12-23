@@ -1,7 +1,7 @@
 # 我的技能树（Skill Index）
 
 > 用途：快速知道「这件事该调哪个技能」。记录已安装/已沉淀技能的分类、用途和来源。
-> 更新：2026-12-17。当前 OpenClaw：**39/75 ready**（未 ready 的多为不适用或缺少依赖/配置）。
+> 更新：2026-12-23。技能状态以 `openclaw skills list` 为准（未 ready 的多为不适用或缺少依赖/配置）。
 > 来源标记：`workspace` = 第三方安装到工作区；`workshop` = 实战后沉淀的 learned skill；`bundled/extra` = OpenClaw 自带。
 > 详细进度仍以 `progress/ai-agent-interview.md` 为准；本文件是**工具索引**，不是学习进度表。
 
@@ -55,6 +55,14 @@
 | **rental-listing-fetch** | 找房/租房：抓真实房源，按地铁、户型、租金、步行距离筛选 | `workshop` |
 | **notion** | Notion 页面、Markdown、数据库与 API 操作 | bundled/extra |
 | **weather** | 天气与预报 | bundled |
+
+---
+
+## ✍️ 写作 / 表达审查
+
+| 技能 | 用途 | 来源 |
+|---|---|---|
+| **chinese-pos-expression-audit** | 从名词、动词、形容词、副词关系审查中文句段：主谓动宾、修饰范围、搭配、歧义、比喻与句间前提，给保留原意的最小改法；适合打磨说理文、规范和教程 | `workspace/skills/chinese-pos-expression-audit`，源自 ditingdapeng/ThinkingLearning，固定提交 `344e126`；个人学习使用，无 API/脚本依赖 |
 
 ---
 
