@@ -70,6 +70,22 @@
 
 ---
 
+## 2026-W53（12/28–01/03）主人推荐
+
+### P0
+
+#### 8. poteto/pstack（Lauren Tan @poteto / 土豆姐）· Cursor & Claude Code 插件 · MIT
+- 官方源头：https://github.com/cursor/plugins/tree/main/pstack （`cursor/plugins` 仓库快照 31.8k★，2026-12-30；pstack 子目录含 MIT LICENSE，站点整理时版本 v0.15.51）
+- 中文精读站：https://poteto.fyi/pstack ｜ 首页：https://poteto.fyi/
+- 跨宿主移植参考：https://github.com/michael-denyer/pstack-claude ⭐5.95k · MIT（2026-12-30 快照）
+- 是什么：Lauren Tan（React Compiler 核心团队、前 Meta/Netflix/Cursor）公开使用的严谨工程 Agent 技能包。入口 `/poteto-mode` 自动匹配 22 个 playbook（feature/bug-fix/refactor/perf/investigation/autonomous-run/shipping 等），外围有验证、评审、写作、委派和过夜自治技能。
+- 关键机制：①Prompt 五要素=目标、可判 Pass/Fail 的 Done、真实证据、已知线索、硬约束；②`/in-your-own-words` 先复述目标，治意图错位；③`/create-verification-skill` 为项目生成可运行验证闭环，强调真实命令/录屏/落库值而非 build passed；④`/correct` 把重复错误上移成架构约束、类型、Lint、测试或脚本，而不是只写 Markdown 提醒；⑤信任阶梯从单 Agent 验证闭环到 worktree/云端沙箱并行、通宵契约（可测完成条件+决策日志+卡死逃生口）；⑥`/unslop`、`/no-comments`、多模型 arena/swarm 控制代码与评审质量。
+- 学什么：对照 OpenClaw 本机技能体系，不盲目安装 Cursor 插件；优先迁移「验证技能化、重复纠错门禁化、子 Agent 读大批量材料、过夜任务契约化、结论必须带证据」。与现有 `github-repo-trial`、`bill-screenshot-ocr`、`gateway-memory-maintenance`、图片 OCR 子 Agent 和记账校验流程同源，可作为下一阶段技能重构蓝本。
+- 风险/边界：poteto.fyi 是第三方中文整理站（虽标注一手来源与出处），不是 poteto 官方域名；官方能力绑定 Cursor/Claude Code 的命令、插件和模型路由，OpenClaw 只能借鉴工作流与 SKILL 结构。第三方移植版需按 `github-repo-trial`/`npm-package-audit` 先审计，不直接给主账号或仓库权限。
+- 状态：🔄 已完成来源核验与入门精读，待做「pstack × OpenClaw 技能迁移清单」
+
+---
+
 ## 本周脉络（2026-W50）
 热点从"造 Agent 框架"转向**给 Agent 做基础设施**：
 - 记忆/窗口：context-mode、Hindsight

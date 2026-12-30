@@ -103,3 +103,5 @@
   - 完整时间分配方案见 `memory/learning/学习线.md`「⏱ 时间分配方案」章节。
   - **下次整块学习时的入口：** 继续 Karpathy「Let's build GPT」（上次只看到 7 分钟），目标一次看完 60-90 分钟。
 - **2026-12-14**: 新建 `agent-skills-watchlist.md`，把本周（W50）GitHub 上 7 个 Agent skill/工具收进去并排了学习优先级（P0：context-mode、Hindsight、LangBot、ponytail）。后续每周从 `memory/AI项目日报.md` 筛入。ponytail 原理已先拆解。
+- **2026-12-16**：确认当前 AI 学习主线已切换为「AI 应用/Agent 岗 16 周备战」，唯一进度源为 `progress/ai-agent-interview.md`，当前 **W1 Day1 待完成 review**；本 Karpathy 阶段 1 暂停。`step1_bigram.py` 的字面量 `\n` 语法损坏与初始 loss 注释已修，仅属代码维护，不代表学习进度推进。
+- **2026-12-30**：主人推荐土豆姐 Lauren Tan 的 **pstack**（中文精读站 `poteto.fyi/pstack`，官方源头 `cursor/plugins/pstack`）。已作为 W53 P0 工作流参考写入 `agent-skills-watchlist.md`：重点学验证技能化、重复错误门禁化、Prompt 五要素、子 Agent 上下文守卫与过夜任务契约；不直接安装第三方移植版，后续做 OpenClaw 技能迁移清单。
